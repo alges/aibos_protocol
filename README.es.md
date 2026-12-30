@@ -46,6 +46,10 @@ El catálogo, el control, el egreso hacia convertidores, la seguridad y el anexo
 
 Para proponer una corrección, [abre una incidencia](https://github.com/alges/aibos_protocol/issues) con el número de sección y un ejemplo concreto. Las propuestas de cambio al catálogo deben seguir la sección 2.2.1 de la especificación.
 
+## Historial del borrador
+
+[@aehrenfeld](https://github.com/aehrenfeld) aportó el [borrador original en español de APS v1.0](https://github.com/alges/aibos_protocol/commit/ced56ceb5916a1edf76b759f457efc21c95bcfd7), junto con el esquema, el catálogo, los vectores de prueba y el verificador. Los cinco archivos se importaron sin cambios desde el proyecto AIBOS. [@fnavarrov](https://github.com/fnavarrov) publicó el [borrador bilingüe para revisión](https://github.com/alges/aibos_protocol/commit/3bc20017eac1ea95db8c8aef2bf58d1f2cf10634) con las pruebas actualizadas y las licencias.
+
 ## Licencias
 
 El texto y esta guía se distribuyen bajo [CC BY 4.0](LICENSES/CC-BY-4.0.txt), con atribución a ALGES. El esquema, incluido el bloque CDDL del anexo A, el catálogo, los vectores y el verificador se distribuyen bajo [Apache 2.0](LICENSES/Apache-2.0.txt). La [guía de licencias](LICENSE.es.md) incluye un ejemplo de atribución y las condiciones para redistribuir los componentes.

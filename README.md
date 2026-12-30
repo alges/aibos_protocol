@@ -48,6 +48,10 @@ The catalog, control, converter output, security and Annex B are provisional. Co
 
 To suggest a correction, [open an issue](https://github.com/alges/aibos_protocol/issues) with the section number and a concrete example. For catalog proposals, include the information requested in §2.2.1.
 
+## Draft history
+
+[@aehrenfeld](https://github.com/aehrenfeld) contributed the [original Spanish APS v1.0 draft](https://github.com/alges/aibos_protocol/commit/ced56ceb5916a1edf76b759f457efc21c95bcfd7), including the schema, catalog, test vectors and verifier. The five files were imported unchanged from the AIBOS project. [@fnavarrov](https://github.com/fnavarrov) published the [bilingual review draft](https://github.com/alges/aibos_protocol/commit/3bc20017eac1ea95db8c8aef2bf58d1f2cf10634) with updated tests and licensing.
+
 ## Licenses
 
 The specification text and guides use [CC BY 4.0](LICENSES/CC-BY-4.0.txt) with attribution to ALGES. The schema, including the CDDL block in Annex A, the catalog, test vectors and verifier use [Apache 2.0](LICENSES/Apache-2.0.txt). See the [licensing guide](LICENSE.md) for attribution and redistribution details.
