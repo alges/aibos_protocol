@@ -1,0 +1,385 @@
+; APS v1.0 - normative schema (RFC 8610)
+; SPDX-License-Identifier: Apache-2.0
+; [E] stable  [P] provisional (see specification section 0.4)
+
+aps-message = envelope / signed-envelope
+
+; ---- 3.1 Envelope [E] ----
+envelope = {
+  0 => 1,                          ; protocol major version
+  1 => entity-id,                  ; entity the message concerns
+  ? 2 => path,
+  3 => node-id,                    ; source issuing and numbering the message
+  ? 4 => node-id,                  ; origin producer if source translated
+  5 => timestamp,                  ; t_capture
+  7 => clock-quality,
+  8 => uint,                       ; seq
+  10 => provenance,
+  11 => exec-domain,
+  ( 9 => correlation, 12 => correlated-body
+  // ? 9 => correlation, 12 => other-body ),
+  ? 13 => bstr .size 16,           ; acquisition session
+  ? 14 => uint,                    ; epoch, defaults to 0
+  ? 15 => bstr .cbor signed-capability,  ; [P]
+  ? 16 => bstr .size 16,           ; uid of the record in the source system
+  ext
+}
+
+ext = ( * ext-key => any )         ; future and extension keys
+ext-key = 64..255
+
+node-id = bstr .size (8..32)
+correlation = bstr .size 16
+timestamp = uint                   ; microseconds since 1970-01-01T00:00:00Z
+duration = uint                    ; microseconds
+
+; ---- 2.1 Identity [E] ----
+entity-id = {
+  0 => entity-class,
+  1 => bstr .size (8..32),
+  ? 2 => tstr
+}
+entity-class = &(
+  pack: 1, module: 2, cell: 3, bms: 4, converter: 5,
+  sensor: 6, controller: 7, site: 8, system: 9, node: 10
+)
+path = tstr .regexp "(/(realm|site|system|pack|module|cell|bms|converter|sensor|controller)/[a-z0-9_-]{1,64})+"
+path-pattern = tstr .regexp "(/(realm|site|system|pack|module|cell|bms|converter|sensor|controller)/([a-z0-9_-]{1,64}|[*]))*(/[*][*])?"
+signal-id = tstr .regexp "[a-z][a-z0-9_]{0,31}([.][a-z][a-z0-9_]{0,31})*"
+
+; ---- 2.3 Data classes [E] ----
+cdc-name = &(
+  Measurement: 1, MeasurementVector: 2, Counter: 3, State: 4, Alarm: 5,
+  Limit: 6, Estimate: 7, Forecast: 8, Opaque: 9, Text: 10
+)
+
+; value with class declared by the Descriptor
+cdc-value = measurement / measurement-vector / counter / state / alarm /
+            limit / estimate / forecast / opaque / text-value
+
+; value declaring its own class
+typed-value = [1, measurement] / [2, measurement-vector] / [3, counter] /
+              [4, state] / [5, alarm] / [6, limit] / [7, estimate] /
+              [8, forecast] / [9, opaque] / [10, text-value]
+
+common = (
+  ? 1 => quality,
+  ? 2 => int                       ; observation time minus t_capture in microseconds
+)
+
+measurement = { 0 => float, common, ext }
+measurement-vector = {
+  0 => [* float / null], common,
+  ? 3 => [* quality],              ; per-element quality
+  ? 4 => [* uint],                 ; indices if different from 0..n-1
+  ext
+}
+counter = { 0 => uint, common, ? 3 => uint, ext }      ; 3 is the counter epoch
+state = { 0 => 0..255, common, ext }
+alarm = {
+  0 => bool, common,
+  3 => severity,
+  ? 4 => uint,                     ; cause code
+  ? 5 => bool,                     ; latched
+  ? 6 => 0.0..1.0,                 ; probability of the condition
+  ? 7 => tstr,                     ; human-readable description
+  ext
+}
+severity = 1..5
+limit = { 0 => float, common, 3 => limit-source, ext }
+limit-source = &( device: 1, configured: 2, derived: 3 )
+
+estimate = {
+  0 => float, common,
+  3 => model-ref,
+  ? 4 => uncertainty,
+  ? 5 => estimate-basis,           ; defaults to estimated
+  ext
+}
+estimate-basis = &( estimated: 1, assumed: 2 )
+
+model-ref = {
+  0 => tstr,                       ; model identifier
+  1 => tstr,                       ; version
+  ? 2 => bstr                      ; parameter fingerprint
+}
+
+uncertainty = {
+  ? 0 => float,                    ; variance
+  ? 1 => [lo: float, hi: float, p: float],
+  ? 2 => [+ [q: float, v: float]], ; quantiles
+  ? 3 => [+ float],                ; equally weighted samples
+  ext
+}
+
+forecast = {
+  0 => [+ float], common,          ; central value per time point
+  3 => model-ref,
+  4 => timestamp,                  ; origin time
+  5 => forecast-axis,
+  ? 6 => [+ uncertainty],          ; uncertainty per time point
+  ? 7 => ensemble,
+  ext
+}
+forecast-axis = { 0 => duration } / { 1 => [+ timestamp] }
+ensemble = {
+  0 => bool,                       ; true if column i follows the same trajectory
+  1 => [+ [+ float]]               ; [time point][sample]
+}
+
+opaque = { 0 => bstr, common, 3 => tstr, ext }
+text-value = { 0 => tstr .size (1..256), common, ext }
+
+; ---- 2.4 Quality [E] ----
+quality = uint .bits quality-bit
+quality-bit = &(
+  invalid: 0, questionable: 1, operator-declared: 2, stale: 3,
+  out-of-range: 4, sensor-fault: 5, schema-uncertain: 6
+)
+
+unit-code = "V" / "mV" / "A" / "mA" / "Cel" / "K" / "Ah" / "mAh" / "C" /
+            "Wh" / "kWh" / "W" / "kW" / "Ohm" / "mOhm" / "s" / "ms" / "us" /
+            "1" / "%" / "deg" / "m" / "km" / "m_s" / "Hz"
+
+; ---- 3.2 Messages ----
+correlated-body = command / set-control / configure / result / query / bulk
+other-body = announce / descriptor / telemetry / event / describe / sync /
+             opaque-msg / telemetry-self
+
+announce = [0, {                   ; [E]
+  0 => [* conformance-level],
+  1 => [+ tstr],                   ; specification versions, e.g. "1.0"
+  2 => tstr,                       ; catalog version
+  ? 3 => {+ signal-id => typed-value},   ; static attributes
+  ? 4 => [* descriptor-id],
+  ? 5 => [* signal-id],            ; unavailable L0 signals
+  ? 6 => tstr,                     ; site IANA time zone, informational
+  ? 7 => [* entity-link],          ; [P]
+  ? 8 => [+ catalog-entry],        ; signals outside the published catalog
+  ext
+}]
+conformance-level = 0..4
+
+entity-link = {                    ; [P]
+  0 => link-kind,
+  1 => entity-id,
+  ? 2 => link-basis
+}
+link-kind = &( same-physical-entity: 1 )
+link-basis = &( strong-identifier: 1, operator: 2, inferred: 3 )
+
+descriptor = [1, {                 ; [E]
+  0 => descriptor-id,
+  ? 1 => uint,                     ; session alias
+  3 => [+ field-def],
+  ? 4 => duration,                 ; nominal stream interval
+  5 => tstr,                       ; catalog version
+  ext
+}]
+descriptor-id = bstr .size 32
+descriptor-ref = descriptor-id / uint
+
+field-def = {
+  0 => signal-id,
+  1 => cdc-name,
+  2 => unit-code,                  ; source unit
+  ? 4 => float,                    ; scale, defaults to 1.0
+  ? 5 => float,                    ; offset, defaults to 0.0
+  ? 6 => uint,                     ; vector cardinality
+  ? 7 => index-semantics,
+  ? 8 => tstr,                     ; enumeration
+  ? 9 => duration,                 ; field-specific reporting interval
+  ? 11 => duration                 ; maximum age before marking stale
+}
+index-semantics = &( physical-position: 1, report-order: 2, logical-id: 3 )
+
+telemetry = [2, {                  ; [E]
+  0 => descriptor-ref,
+  1 => [+ cdc-value / null],       ; one value per field-def, in order
+  ext
+}]
+optional-value = typed-value / null
+telemetry-self = [13, {            ; [E]
+  0 => {+ signal-id => optional-value},
+  ext
+}]
+
+event = [3, signal-event / schema-changed]   ; [E]
+signal-event = {
+  0 => signal-id,
+  1 => typed-value,
+  ? 2 => typed-value,              ; previous value
+  3 => event-kind,
+  ? 4 => tstr,                     ; author of change
+  ext
+}
+event-kind = &(
+  transition: 1, alarm-raised: 2, alarm-cleared: 3, cycle-start: 4,
+  cycle-end: 5, connected: 6, disconnected: 7, config-changed: 8
+)
+schema-changed = {
+  3 => 9,
+  5 => descriptor-id,              ; previous
+  6 => descriptor-id,              ; new
+  ext
+}
+
+command = [4, {                    ; [P]
+  0 => signal-id,                  ; registered action
+  ? 1 => {+ signal-id => typed-value},
+  2 => timestamp,                  ; expiration
+  ? 3 => bool                      ; idempotent across distinct orders, defaults to false
+}]
+
+set-control = [5, {                ; [P]
+  0 => bstr .size 16,              ; program identifier
+  1 => [+ directive],
+  2 => timestamp                   ; program expiration
+}]
+directive = {
+  0 => signal-id,                  ; setpoint signal
+  1 => setpoint-value,
+  ? 2 => timestamp,                ; start, immediate if absent
+  3 => timestamp,                  ; end
+  4 => setpoint-value,             ; fallback value
+  ? 5 => float                     ; maximum ramp rate in canonical units per second
+}
+setpoint-value = float / uint      ; uint only for State setpoints
+
+configure = [6, {                  ; [P]
+  0 => {+ signal-id => typed-value},
+  1 => timestamp,                  ; write request expiration
+  ? 2 => tstr                      ; expected configuration version
+}]
+
+result = [7, {                     ; [P]
+  0 => result-status,
+  ? 1 => uint,
+  ? 2 => tstr,
+  ? 3 => {+ signal-id => typed-value}    ; readback
+}]
+result-status = &(
+  accepted: 1, rejected: 2, executed: 3, failed: 4, expired: 5,
+  superseded: 6, partial: 7
+)
+
+query = [8, {                      ; [E]
+  ? 0 => {                         ; sequence range
+    0 => node-id, 1 => uint, 2 => uint, 3 => uint   ; source, epoch, from, to
+  },
+  ? 1 => [from: timestamp, to: timestamp],
+  ? 2 => [+ signal-id],
+  ? 3 => uint                      ; maximum message count
+}]
+bulk = [9, {                       ; [E]
+  0 => [* bstr .cbor aps-message],
+  1 => bool,                       ; true if more messages follow
+  2 => [* descriptor]
+}]
+describe = [10, {                  ; [E]
+  ? 0 => [+ descriptor-id],
+  ? 1 => duration                  ; request self-describing telemetry for this duration
+}]
+sync = [11, {                      ; [E]
+  0 => timestamp,
+  ? 1 => timestamp,
+  ? 2 => clock-quality
+}]
+opaque-msg = [12, opaque]          ; [E]
+
+; ---- 4 Time [E] ----
+clock-quality = {
+  0 => clock-source,
+  ? 1 => duration,                 ; estimated uncertainty
+  ? 2 => uint                      ; drift in parts per million
+}
+clock-source = &(
+  unknown: 0, free-running: 1, network: 2, precision: 3, satellite: 4,
+  host-assigned: 5
+)
+
+; ---- 5 Provenance and domain [E] ----
+provenance = measured / estimated / simulated / replayed / aggregated /
+             imputed / imported
+measured = [1, { 0 => entity-id, ? 1 => tstr }]
+estimated = [2, {
+  0 => model-ref,
+  ? 1 => [+ signal-id],            ; input signals
+  ? 2 => [+ message-ref],          ; input messages
+  ? 3 => [+ tstr],                 ; assumptions
+  ? 4 => uint                      ; seed
+}]
+simulated = [3, { 0 => tstr, 1 => uint, ? 2 => model-ref }]
+replayed = [4, { 0 => tstr, 1 => message-ref }]
+aggregated = [5, {
+  ? 0 => aggregation,              ; defaults to the catalog rule for each signal
+  1 => [+ entity-id],              ; batteries used in the calculation
+  ? 2 => [+ message-ref]           ; input messages
+}]
+imputed = [6, { 0 => tstr }]
+imported = [7, { 0 => tstr }]
+aggregation = &( sum: 1, mean: 2, min: 3, max: 4, weighted-mean: 5, count: 6 )
+message-ref = {
+  0 => node-id, 1 => entity-id, 2 => uint, 3 => uint    ; source, entity, epoch, seq
+}
+exec-domain = &( real: 1, sim: 2, shadow: 3 )
+
+; ---- 7 Security [P] ----
+signed-envelope = #6.18([
+  bstr .cbor protected-header, {}, bstr .cbor envelope, bstr .size 64
+])
+signed-capability = #6.18([
+  bstr .cbor protected-header, {}, bstr .cbor capability, bstr .size 64
+])
+protected-header = { 1 => -19, 4 => bstr .size 32 }     ; alg Ed25519, kid
+
+capability = {
+  0 => tstr,                       ; issuer
+  1 => bstr .size 32,              ; subject's Ed25519 public key
+  2 => [+ grant],
+  3 => timestamp,                  ; not before
+  4 => timestamp                   ; not after
+}
+grant = {
+  0 => path-pattern / entity-id,
+  1 => [+ operation],
+  ? 2 => [+ signal-id],
+  ? 3 => {+ signal-id => [min: float, max: float]}
+}
+operation = &( read: 1, control: 2, configure: 3, administer: 5 )
+
+; ---- 9 Persistence [E] ----
+aps-file = {
+  0 => "APS",
+  1 => tstr,                       ; specification version
+  2 => tstr,                       ; catalog version
+  3 => [* descriptor],
+  4 => [* catalog-entry],
+  5 => [* log-record]
+}
+log-record = {
+  0 => bstr .cbor aps-message,     ; exact bytes received or emitted
+  1 => timestamp,                  ; t_ingest
+  ? 2 => node-id                   ; logging node
+}
+
+; ---- 2.2 Catalog [E] ----
+catalog-entry = {
+  id: signal-id,
+  cdc: "Measurement" / "MeasurementVector" / "Counter" / "State" / "Alarm" /
+       "Limit" / "Estimate" / "Forecast" / "Opaque" / "Text",
+  unit: unit-code,
+  scope: "pack" / "module" / "cell" / "bms" / "converter" / "sensor" /
+         "controller" / "site" / "system" / "node" / "any",
+  status: "stable" / "provisional" / "deprecated",
+  since: tstr,
+  description: tstr,
+  ? conformance: "L0" / "L0-if-exposed" / "L0-C",
+  ? domain: [min: number, max: number],
+  ? enum: tstr,
+  ? restrictive: "min" / "max" / "zero",
+  ? aggregation: "sum" / "mean" / "min" / "max" / "weighted-mean" / "count" /
+                 "by-connection",
+  ? "deprecated-by": signal-id,
+  ? "maps-to": {* tstr => any}
+}
