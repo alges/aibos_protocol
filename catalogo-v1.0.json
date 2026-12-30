@@ -1,0 +1,890 @@
+{
+ "catalog": "aibos",
+ "version": "1.0",
+ "spec": "1.0",
+ "signals": [
+  {
+   "id": "aibos.pack.voltage.terminal",
+   "cdc": "Measurement",
+   "unit": "V",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Tensión en los terminales de la batería",
+   "conformance": "L0"
+  },
+  {
+   "id": "aibos.pack.current",
+   "cdc": "Measurement",
+   "unit": "A",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Corriente de la batería, positiva en carga",
+   "conformance": "L0"
+  },
+  {
+   "id": "aibos.pack.temperature.max",
+   "cdc": "Measurement",
+   "unit": "Cel",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Mayor temperatura entre los sensores de la batería",
+   "conformance": "L0"
+  },
+  {
+   "id": "aibos.pack.capacity.nominal",
+   "cdc": "Measurement",
+   "unit": "Ah",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Capacidad nominal declarada",
+   "conformance": "L0"
+  },
+  {
+   "id": "aibos.pack.voltage.nominal",
+   "cdc": "Measurement",
+   "unit": "V",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Tensión nominal declarada",
+   "conformance": "L0"
+  },
+  {
+   "id": "aibos.pack.chemistry",
+   "cdc": "State",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Química de las celdas",
+   "conformance": "L0",
+   "enum": "chemistry"
+  },
+  {
+   "id": "aibos.pack.topology.series_count",
+   "cdc": "Counter",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Grupos de celdas en serie",
+   "conformance": "L0"
+  },
+  {
+   "id": "aibos.pack.topology.parallel_count",
+   "cdc": "Counter",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Celdas en paralelo por grupo",
+   "conformance": "L0"
+  },
+  {
+   "id": "aibos.pack.charge_enabled",
+   "cdc": "State",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "El dispositivo permite la carga en este momento",
+   "conformance": "L0",
+   "enum": "enable"
+  },
+  {
+   "id": "aibos.pack.discharge_enabled",
+   "cdc": "State",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "El dispositivo permite la descarga en este momento",
+   "conformance": "L0",
+   "enum": "enable"
+  },
+  {
+   "id": "aibos.pack.protection_state",
+   "cdc": "State",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Estado de las protecciones del dispositivo",
+   "conformance": "L0",
+   "enum": "protection_state"
+  },
+  {
+   "id": "aibos.pack.soc.reported",
+   "cdc": "Measurement",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Estado de carga que informa el dispositivo",
+   "conformance": "L0-if-exposed",
+   "domain": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "aibos.pack.soh.reported",
+   "cdc": "Measurement",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Estado de salud que informa el dispositivo",
+   "conformance": "L0-if-exposed"
+  },
+  {
+   "id": "aibos.pack.capacity.remaining",
+   "cdc": "Measurement",
+   "unit": "Ah",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Carga remanente que informa el dispositivo",
+   "conformance": "L0-if-exposed"
+  },
+  {
+   "id": "aibos.cell.voltage",
+   "cdc": "MeasurementVector",
+   "unit": "V",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Tensión de cada grupo de celdas",
+   "conformance": "L0-if-exposed"
+  },
+  {
+   "id": "aibos.cell.temperature",
+   "cdc": "MeasurementVector",
+   "unit": "Cel",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Temperatura medida sobre las celdas",
+   "conformance": "L0-if-exposed"
+  },
+  {
+   "id": "aibos.pack.limit.charge_voltage.max",
+   "cdc": "Limit",
+   "unit": "V",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Tensión máxima admisible en carga",
+   "conformance": "L0-C",
+   "restrictive": "min"
+  },
+  {
+   "id": "aibos.pack.limit.discharge_voltage.min",
+   "cdc": "Limit",
+   "unit": "V",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Tensión mínima admisible en descarga",
+   "conformance": "L0-C",
+   "restrictive": "max"
+  },
+  {
+   "id": "aibos.pack.limit.charge_current.max",
+   "cdc": "Limit",
+   "unit": "A",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Magnitud máxima admisible de la corriente de carga",
+   "conformance": "L0-C",
+   "restrictive": "min"
+  },
+  {
+   "id": "aibos.pack.limit.discharge_current.max",
+   "cdc": "Limit",
+   "unit": "A",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Magnitud máxima admisible de la corriente de descarga",
+   "conformance": "L0-C",
+   "restrictive": "min"
+  },
+  {
+   "id": "aibos.pack.request.charge_enable",
+   "cdc": "State",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "La batería admite carga",
+   "conformance": "L0-C",
+   "enum": "enable"
+  },
+  {
+   "id": "aibos.pack.request.discharge_enable",
+   "cdc": "State",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "La batería admite descarga",
+   "conformance": "L0-C",
+   "enum": "enable"
+  },
+  {
+   "id": "aibos.pack.request.charge_priority",
+   "cdc": "State",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Prioridad de carga que solicita la batería",
+   "conformance": "L0-C",
+   "enum": "charge_priority"
+  },
+  {
+   "id": "aibos.pack.request.full_charge",
+   "cdc": "State",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "La batería solicita una carga completa",
+   "conformance": "L0-C",
+   "enum": "flag"
+  },
+  {
+   "id": "aibos.converter.link.state",
+   "cdc": "State",
+   "unit": "1",
+   "scope": "converter",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Estado del enlace con el convertidor",
+   "conformance": "L0-C",
+   "enum": "link_state"
+  },
+  {
+   "id": "aibos.pack.setpoint.charge_current.max",
+   "cdc": "Measurement",
+   "unit": "A",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Consigna: magnitud máxima de la corriente de carga",
+   "restrictive": "min"
+  },
+  {
+   "id": "aibos.pack.setpoint.discharge_current.max",
+   "cdc": "Measurement",
+   "unit": "A",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Consigna: magnitud máxima de la corriente de descarga",
+   "restrictive": "min"
+  },
+  {
+   "id": "aibos.pack.setpoint.charge_voltage.max",
+   "cdc": "Measurement",
+   "unit": "V",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Consigna: tensión máxima de carga",
+   "restrictive": "min"
+  },
+  {
+   "id": "aibos.pack.setpoint.discharge_voltage.min",
+   "cdc": "Measurement",
+   "unit": "V",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Consigna: tensión mínima de descarga",
+   "restrictive": "max"
+  },
+  {
+   "id": "aibos.pack.setpoint.power",
+   "cdc": "Measurement",
+   "unit": "W",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Consigna: potencia de la batería, positiva en carga",
+   "restrictive": "zero"
+  },
+  {
+   "id": "aibos.pack.setpoint.charge_enable",
+   "cdc": "State",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Consigna: permitir la carga",
+   "enum": "flag",
+   "restrictive": "min"
+  },
+  {
+   "id": "aibos.pack.setpoint.discharge_enable",
+   "cdc": "State",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Consigna: permitir la descarga",
+   "enum": "flag",
+   "restrictive": "min"
+  },
+  {
+   "id": "aibos.pack.cycles.reported",
+   "cdc": "Counter",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Ciclos que informa el dispositivo"
+  },
+  {
+   "id": "aibos.pack.temperature.sensors",
+   "cdc": "MeasurementVector",
+   "unit": "Cel",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Temperaturas de sensores cuya ubicación no se conoce"
+  },
+  {
+   "id": "aibos.pack.balancing.active",
+   "cdc": "State",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "El BMS está balanceando al menos un grupo de celdas",
+   "enum": "flag"
+  },
+  {
+   "id": "aibos.cell.balancing",
+   "cdc": "MeasurementVector",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Balanceo de cada grupo de celdas: 1 activo, 0 inactivo",
+   "domain": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "aibos.pack.manufacture.date",
+   "cdc": "Text",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Fecha de fabricación de la batería"
+  },
+  {
+   "id": "aibos.pack.bms.firmware_version",
+   "cdc": "Text",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Versión de firmware del BMS que gobierna la batería"
+  },
+  {
+   "id": "aibos.estimate.soc",
+   "cdc": "Estimate",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Estado de carga estimado",
+   "domain": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "aibos.estimate.soh",
+   "cdc": "Estimate",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Estado de salud estimado, como fracción de la capacidad nominal"
+  },
+  {
+   "id": "aibos.estimate.capacity",
+   "cdc": "Estimate",
+   "unit": "Ah",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Capacidad total estimada"
+  },
+  {
+   "id": "aibos.estimate.internal_resistance",
+   "cdc": "Estimate",
+   "unit": "Ohm",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Resistencia interna estimada"
+  },
+  {
+   "id": "aibos.estimate.cycles.equivalent",
+   "cdc": "Estimate",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Ciclos completos equivalentes"
+  },
+  {
+   "id": "aibos.forecast.soc",
+   "cdc": "Forecast",
+   "unit": "1",
+   "scope": "pack",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Evolución futura del estado de carga",
+   "domain": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "aibos.context.position.latitude",
+   "cdc": "Measurement",
+   "unit": "deg",
+   "scope": "any",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Latitud WGS84",
+   "domain": [
+    -90,
+    90
+   ]
+  },
+  {
+   "id": "aibos.context.position.longitude",
+   "cdc": "Measurement",
+   "unit": "deg",
+   "scope": "any",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Longitud WGS84",
+   "domain": [
+    -180,
+    180
+   ]
+  },
+  {
+   "id": "aibos.context.position.altitude",
+   "cdc": "Measurement",
+   "unit": "m",
+   "scope": "any",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Altitud elipsoidal WGS84"
+  },
+  {
+   "id": "aibos.context.position.accuracy",
+   "cdc": "Measurement",
+   "unit": "m",
+   "scope": "any",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Radio de precisión horizontal informado por el receptor"
+  },
+  {
+   "id": "aibos.context.position.hdop",
+   "cdc": "Measurement",
+   "unit": "1",
+   "scope": "any",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Dilución horizontal de la precisión"
+  },
+  {
+   "id": "aibos.context.position.satellites",
+   "cdc": "Counter",
+   "unit": "1",
+   "scope": "any",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Satélites usados en la solución"
+  },
+  {
+   "id": "aibos.context.speed",
+   "cdc": "Measurement",
+   "unit": "m_s",
+   "scope": "any",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Velocidad sobre el terreno"
+  },
+  {
+   "id": "aibos.context.heading",
+   "cdc": "Measurement",
+   "unit": "deg",
+   "scope": "any",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Rumbo respecto del norte geográfico, en sentido horario",
+   "domain": [
+    0,
+    360
+   ]
+  },
+  {
+   "id": "aibos.context.distance.cumulative",
+   "cdc": "Counter",
+   "unit": "m",
+   "scope": "any",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Distancia acumulada"
+  },
+  {
+   "id": "aibos.context.temperature.ambient",
+   "cdc": "Measurement",
+   "unit": "Cel",
+   "scope": "any",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Temperatura ambiente"
+  },
+  {
+   "id": "aibos.context.device.uptime",
+   "cdc": "Counter",
+   "unit": "us",
+   "scope": "any",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Tiempo del dispositivo desde su arranque"
+  },
+  {
+   "id": "aibos.module.voltage",
+   "cdc": "Measurement",
+   "unit": "V",
+   "scope": "module",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Tensión del módulo",
+   "aggregation": "sum"
+  },
+  {
+   "id": "aibos.module.temperature.max",
+   "cdc": "Measurement",
+   "unit": "Cel",
+   "scope": "module",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Mayor temperatura entre los sensores del módulo",
+   "aggregation": "max"
+  },
+  {
+   "id": "aibos.system.topology.connection",
+   "cdc": "State",
+   "unit": "1",
+   "scope": "system",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Conexión eléctrica entre las baterías del sistema",
+   "enum": "system_connection"
+  },
+  {
+   "id": "aibos.system.voltage.terminal",
+   "cdc": "Measurement",
+   "unit": "V",
+   "scope": "system",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Tensión en los terminales del sistema",
+   "aggregation": "by-connection"
+  },
+  {
+   "id": "aibos.system.current",
+   "cdc": "Measurement",
+   "unit": "A",
+   "scope": "system",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Corriente del sistema, positiva en carga",
+   "aggregation": "by-connection"
+  },
+  {
+   "id": "aibos.system.power",
+   "cdc": "Measurement",
+   "unit": "W",
+   "scope": "system",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Potencia del sistema, positiva en carga",
+   "aggregation": "sum"
+  },
+  {
+   "id": "aibos.system.temperature.max",
+   "cdc": "Measurement",
+   "unit": "Cel",
+   "scope": "system",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Mayor temperatura entre las baterías del sistema",
+   "aggregation": "max"
+  },
+  {
+   "id": "aibos.system.capacity.nominal",
+   "cdc": "Measurement",
+   "unit": "Ah",
+   "scope": "system",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Capacidad nominal del sistema",
+   "aggregation": "by-connection"
+  },
+  {
+   "id": "aibos.system.energy.nominal",
+   "cdc": "Measurement",
+   "unit": "Wh",
+   "scope": "system",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Energía nominal del sistema",
+   "aggregation": "sum"
+  },
+  {
+   "id": "aibos.system.soc.reported",
+   "cdc": "Measurement",
+   "unit": "1",
+   "scope": "system",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Estado de carga del sistema, ponderado por energía nominal",
+   "domain": [
+    0,
+    1
+   ],
+   "aggregation": "weighted-mean"
+  },
+  {
+   "id": "aibos.system.soc.reported.min",
+   "cdc": "Measurement",
+   "unit": "1",
+   "scope": "system",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Menor estado de carga entre las baterías del sistema",
+   "domain": [
+    0,
+    1
+   ],
+   "aggregation": "min"
+  },
+  {
+   "id": "aibos.system.batteries.total",
+   "cdc": "Measurement",
+   "unit": "1",
+   "scope": "system",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Baterías que forman parte del sistema",
+   "aggregation": "count"
+  },
+  {
+   "id": "aibos.system.batteries.reporting",
+   "cdc": "Measurement",
+   "unit": "1",
+   "scope": "system",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Baterías del sistema con datos vigentes",
+   "aggregation": "count"
+  },
+  {
+   "id": "aibos.site.power",
+   "cdc": "Measurement",
+   "unit": "W",
+   "scope": "site",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Potencia de las baterías del sitio, positiva en carga",
+   "aggregation": "sum"
+  },
+  {
+   "id": "aibos.site.temperature.max",
+   "cdc": "Measurement",
+   "unit": "Cel",
+   "scope": "site",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Mayor temperatura entre las baterías del sitio",
+   "aggregation": "max"
+  },
+  {
+   "id": "aibos.site.energy.nominal",
+   "cdc": "Measurement",
+   "unit": "Wh",
+   "scope": "site",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Energía nominal del sitio",
+   "aggregation": "sum"
+  },
+  {
+   "id": "aibos.site.soc.reported",
+   "cdc": "Measurement",
+   "unit": "1",
+   "scope": "site",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Estado de carga del sitio, ponderado por energía nominal",
+   "domain": [
+    0,
+    1
+   ],
+   "aggregation": "weighted-mean"
+  },
+  {
+   "id": "aibos.site.soc.reported.min",
+   "cdc": "Measurement",
+   "unit": "1",
+   "scope": "site",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Menor estado de carga entre las baterías del sitio",
+   "domain": [
+    0,
+    1
+   ],
+   "aggregation": "min"
+  },
+  {
+   "id": "aibos.site.batteries.total",
+   "cdc": "Measurement",
+   "unit": "1",
+   "scope": "site",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Baterías que forman parte del sitio",
+   "aggregation": "count"
+  },
+  {
+   "id": "aibos.site.batteries.reporting",
+   "cdc": "Measurement",
+   "unit": "1",
+   "scope": "site",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Baterías del sitio con datos vigentes",
+   "aggregation": "count"
+  }
+ ],
+ "enumerations": {
+  "chemistry": {
+   "status": "provisional",
+   "codes": {
+    "1": "LFP",
+    "2": "NMC",
+    "3": "NCA",
+    "4": "LTO",
+    "5": "LCO",
+    "6": "LMO",
+    "7": "plomo-ácido",
+    "8": "níquel",
+    "9": "sodio",
+    "10": "otra",
+    "255": "desconocida"
+   }
+  },
+  "enable": {
+   "status": "provisional",
+   "codes": {
+    "0": "no permitido",
+    "1": "permitido",
+    "2": "permitido con restricción",
+    "255": "desconocido"
+   }
+  },
+  "protection_state": {
+   "status": "provisional",
+   "codes": {
+    "0": "normal",
+    "1": "aviso",
+    "2": "sobretensión",
+    "3": "subtensión",
+    "4": "sobrecorriente en carga",
+    "5": "sobrecorriente en descarga",
+    "6": "sobretemperatura",
+    "7": "subtemperatura",
+    "8": "cortocircuito",
+    "9": "desbalance",
+    "10": "fallo interno",
+    "11": "varias protecciones activas",
+    "255": "desconocido"
+   }
+  },
+  "charge_priority": {
+   "status": "provisional",
+   "codes": {
+    "0": "normal",
+    "1": "recomendada",
+    "2": "forzada",
+    "255": "desconocida"
+   }
+  },
+  "link_state": {
+   "status": "provisional",
+   "codes": {
+    "0": "desconectado",
+    "1": "conectado",
+    "2": "degradado",
+    "3": "en fallo",
+    "255": "desconocido"
+   }
+  },
+  "flag": {
+   "status": "provisional",
+   "codes": {
+    "0": "no",
+    "1": "sí",
+    "255": "desconocido"
+   }
+  },
+  "system_connection": {
+   "status": "provisional",
+   "codes": {
+    "1": "paralelo",
+    "2": "serie",
+    "3": "mixta",
+    "255": "desconocida"
+   }
+  }
+ },
+ "actions": [
+  {
+   "id": "aibos.action.alarm.acknowledge",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Reconoce las alarmas enclavadas de la entidad"
+  },
+  {
+   "id": "aibos.action.telemetry.refresh",
+   "status": "provisional",
+   "since": "1.0",
+   "description": "Solicita una lectura inmediata del dispositivo"
+  }
+ ],
+ "maintainer": "Laboratorio ALGES, Advanced Mining Technology Center (AMTC), Universidad de Chile"
+}
